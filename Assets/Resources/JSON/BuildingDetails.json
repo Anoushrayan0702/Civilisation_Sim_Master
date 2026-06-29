@@ -1,0 +1,23 @@
+[
+    {
+        "BlueprintID": 1,
+        "Name": "Basic Hut",
+        "Description": "A basic constructed shelter which provides a little housing capacity and death chance reduction.",
+        "Construction Costs": {
+            "Wood": 10,
+            "Minerals": 5
+        },
+        "techLevel": 1,
+        "prereqTechIDs": [4],
+        "Size": 1,
+        "MaxHealth": 20,
+        "ConstructionPoints": 25,
+        "Capabilities": [
+            {
+                "type": "Shelter",
+                "housingCapacity": 5,
+                "baseDeathReduction": 0.05
+            }
+        ]
+    }
+]

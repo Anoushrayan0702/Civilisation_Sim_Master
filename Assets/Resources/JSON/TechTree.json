@@ -1,0 +1,208 @@
+[
+    {
+        "id": 1,
+        "name": "Basic Stone Tools",
+        "description": "Increases efficiency through the use of stone tools",
+        "prerequisites": [],
+        "knowledgeCost": 3,
+        "researchPoints": 4,
+        "resourceCosts": {"Stone": 5},
+        "effects":[
+            {
+                "type": "GatherRateBoost",
+                "resource": "Food",
+                "amount": 0.15
+            },
+            {
+                "type": "GatherRateBoost",
+                "resource": "Wood",
+                "amount": 0.15
+            },
+            {
+                "type": "GatherRateBoost",
+                "resource": "Stone",
+                "amount": 0.15
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Fire",
+        "description": "Discovery of fire increases nutrition from food, decreases death from exposure, and allows the invention of many new technologies.",
+        "prerequisites": [],
+        "knowledgeCost": 4,
+        "researchPoints": 5,
+        "resourceCosts": {"Wood": 3},
+        "effects": [
+            {
+                "type": "ResourceRequirementModification",
+                "resource": "Food",
+                "amount": -0.5
+            },
+            {
+                "type": "BaseDeathChanceModification",
+                "amount": -0.4
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Traps and Snares",
+        "description": "Using traps and snares in hunting improves the rate of gathering of food.",
+        "prerequisites": [],
+        "knowledgeCost": 4,
+        "researchPoints":5,
+        "resourceCosts": {"Wood": 6},
+        "effects": [
+            {
+                "type": "GatherRateBoost",
+                "resource": "Food",
+                "amount": 0.35
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Basic Shelters",
+        "description": "Humans discover how to build basic shelters artifically.",
+        "prerequisites": [],
+        "knowledgeCost": 10,
+        "researchPoints": 8,
+        "resourceCosts": {"Wood": 20, "Stone": 10},
+        "effects": [
+            {
+                "type": "BuildingUnlock",
+                "unlockedBuildings": [1]
+            }
+        ]        
+    },
+    {
+        "id": 5,
+        "name": "Basket-Weaving",
+        "description": "Invention of Baskets allows more food to be stored, and allows the collection of food in larger amounts.",
+        "prerequisites": [1],
+        "knowledgeCost": 12,
+        "researchPoints": 6,
+        "resourceCosts": {"Wood": 5},
+        "effects": [
+            {
+                "type": "GatherRateBoost",
+                "resource": "Food",
+                "amount": 0.1
+            },
+            {
+                "type": "MaxResourceCapModification",
+                "resource": "Food",
+                "amount": 0.3
+            },
+            {
+                "type": "MaxResourceCapModification",
+                "resource": "Water",
+                "amount": 0.3
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Pottery",
+        "description": "Invention of Pottery allows more food and water to be stored for longer, and allows the collection of water in larger amounts.",
+        "prerequisites": [2],
+        "knowledgeCost": 14,
+        "researchPoints": 7,
+        "resourceCosts": {"Stone": 6},
+        "effects": [
+            {
+                "type": "GatherRateBoost",
+                "resource": "Water",
+                "amount": 0.2
+            },
+            {
+                "type": "MaxResourceCapModification",
+                "resource": "Food",
+                "amount": 0.5
+            },
+            {
+                "type": "MaxResourceCapModification",
+                "resource": "Water",
+                "amount": 0.5
+            },
+            {
+                "type": "SpoilChanceModification",
+                "amount": -0.5
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "name": "Clothing",
+        "description": "Invention of Clothing reduces the chances of death from exposure.",
+        "prerequisites": [4],
+        "knowledgeCost": 22,
+        "researchPoints": 12,
+        "resourceCosts": {"Wood": 3, "Food": 6},
+        "effects": [
+            {
+                "type": "BaseDeathChanceModification",
+                "amount": -0.2
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "name": "Net-Weaving",
+        "description": "Invention of Fishing Nets allows humans to obtain food from fish.",
+        "prerequisites": [4],
+        "knowledgeCost": 24,
+        "researchPoints": 10,
+        "resourceCosts": {"Wood": 5, "Food": 4},
+        "effects": [
+            {
+                "type": "ResourceSourceUnlock",
+                "resource": "Food",
+                "source": "Freshwater"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "name": "Spear Hunting",
+        "description": "Invention of spears increases hunting efficiency.",
+        "prerequisites": [1,3],
+        "knowledgeCost": 30,
+        "researchPoints": 12,
+        "resourceCosts": {"Wood": 7, "Stone": 6},
+        "effects": [
+            {
+                "type": "GatherRateBoost",
+                "resource": "Food",
+                "amount": 0.5
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "name": "Advanced Stone Tools",
+        "description": "Improvements in Tool-Making further increase efficiency.",
+        "prerequisites": [1],
+        "knowledgeCost": 34,
+        "researchPoints": 14,
+        "resourceCosts": {"Stone": 12},
+        "effects":[
+            {
+                "type": "GatherRateBoost",
+                "resource": "Food",
+                "amount": 0.4
+            },
+            {
+                "type": "GatherRateBoost",
+                "resource": "Wood",
+                "amount": 0.4
+            },
+            {
+                "type": "GatherRateBoost",
+                "resource": "Stone",
+                "amount": 0.4
+            }
+        ]
+    }
+]

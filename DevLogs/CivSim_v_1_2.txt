@@ -1,0 +1,44 @@
+CivSim
+DevLog: Version 1.2 - Terrain Generation
+Date: June 10, 2025
+
+Summary: This version introduces a procedural terrain generation class, to create semi-realistic terrain
+
+I. Terrain Generation
+	(i) Parent Class
+		-> A new class, an instance of which is created by GlobalHelpers during map initialisation. It contains one public method, GenerateTerrain, and several private methods.
+		->  It takes map width and height as parameters.
+	(ii) Generate Terrain
+		-> This method creates a System.Random instance and a Perlin Noise instance. It then calls, in order: GenerateOcean, CleanupOceanPools, GenerateMountains, GenerateRivers, 		   GenerateForests, and finally GenerateGrasslandAndDesert, passing in the two instances as necessary
+		-> It is a public method, called from GlobalHelpers.
+	(iii) Generate Ocean
+		-> This method picks a random number, from 0-3, and uses it as a direction. Based on the direction, about one-fifth of the map is changed to ocean.
+		-> The limit is not exactly one-fifth - rather, it is the specified limit for that direction plus a small noise offset, produced using Perlin Noise.
+		-> However, this technique leaves a lot of oceanic 'pools' inland, unconnected to the ocean
+		-> The method also returns the number picked - which is called the ocean direction
+	(iv) Cleanup Ocean Pools
+		-> Using a queue, this method marks all ocean cells connected to the main body of ocean, using the ocean direction as reference.
+		-> Then, all ocean cells which are unconnected to the ocean are changed to grassland.
+	(v) Generate Mountains
+		-> This method uses noise and a bias-factor to generate mountains on the opposite side from the ocean
+	(vi) Generate Rivers
+		-> This method chooses a number of RiverHeads - upto a max initial limit, itself dependent on the map size - from among mountain cells using a random number.
+		-> From each RiverHead, put in a queue, the method uses a loop to develop the course of the river. The loop is limited by (a) reaching the ocean and (b) exceeding a certain 		   length
+		-> If the river meets another river (freshwater), it stops, i.e., merges
+		-> Each turn, 3 points are obtained - one in each of the cardinal directions away from the current point. If the points are outside the map or in a mountain or ocean, they 		   are rejected.
+		-> A local noise value is obtained for each current point
+		-> A set of thresholds is obtained, based on how many possible valid points there are.
+		-> Through a loop, if the noise value is within certain thresholds, the river moves in that direction
+		-> Near the ocean, there is a small chance of the a nearby point becoming the source of a new river
+	(vii) Generate Forests
+		-> This method loops over every point. If it is not already a mountain, ocean, or freshwater, and is within a certain distance from freshwater, it becomes a forest
+		-> The distance is determined by a randomiser within a small range
+	(viii) Generate Grasslands and Desert
+		-> This method loops over every point. If it is not already a mountain, ocean, freshwater, or forest, it is considered.
+		-> For each considered point, if the point is within a certain distance (which is randomised within a small range) of freshwater or the ocean, it remains grassland.
+		-> Otherwise, it becomes desert.
+	(ix) Get Distances From Terrain
+		-> A method that uses a BFS search to loops over each point and find its distance to the nearest cell with the specified terrain
+II. Perlin Noise
+	(i) Basic Implementation
+		-> Standard Perlin Noise implementation, returns a value between -1 and 1

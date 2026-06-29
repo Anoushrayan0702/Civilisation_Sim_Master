@@ -1,0 +1,79 @@
+CivSim
+DevLog: Version 1.1 - Housing Capacity and Reproduction Mechanics
+Date: June 5, 2025
+
+Summary: This version improves reproduction mechanics and adds the feature of housing capacity. It also adds Mortal Movement and the Claims system, and balances resource values for better simulation.
+
+I. Reproduction Mechanics
+	(i) Same-Cell Requirement:
+		-> The Faction loops over each owned cell, and calls FindEligibleParentsInCell() to find all living Mortals below age 40 in the Cell
+		-> The Faction scrambles this list using a ScrambleList() function, now in GlobalHelpers, which uses the Fisher-Yates Algorithm
+		-> The Faction uses the pairwise parent choosing and child generation code written earlier for each Cell
+	(ii) Housing Capacity Requirement	
+		-> Reproduction can only happen if the number of children added to the number of people currently in the Cell is less than or equal to the Cell's Housing Capacity
+	(iii) Age Requirement and Reproduction Cooldown
+		-> Reproduction can only happen if both selected parents are above 18 and have 0 Reproduction Cooldown
+		-> Reproduction Cooldown is a new property of Mortals, which decreases each Age Up unless it is already 0. It is set to 3 during each reproduction event.
+II. Housing Capacity
+	(i) Cell Housing Capacity
+		-> Each Cell has a Base Housing Capacity and a Total Housing Capacity (currently simply a copy of Base Housing Capacity)
+		-> The BHC varies depending on the terrain of the Cell
+III. Cell People List Modification
+	(i) Resident List
+		-> The Cell has 2 lists of people now: Resident List and PeopleInCell List.
+		-> Resident List is added to at Mortal formation and can be changed through two functions, however these methods are not called by any class at present
+		-> PeopleInCell List is the same as previous, and can be updated through the previous functions. PeopleInCell list is also added to at Mortal formation.
+		-> If at any point there are no people in the Cell's resident list, the cell is switched to unowned.
+	(ii) Current and Home Cell
+		-> Each Mortal now also has a home cell, set at birth
+		-> CurrentCell is initially set to Home Cell, and can be changed through Move functions
+III. Movement
+	(i) Mortal Movement
+		-> Mortals can be moved using the functions MoveMortal(), MoveAdjacent(), and MoveToHome()
+		-> There is a Directions Enum storing the 8 cardinal directions. MoveAdjacent moves according to these directions
+IV. Gathering Updates
+	(i) Mortal states
+		-> Each Mortal now has a State (also an Enum). Currently, only isIdle (set at creation and after every turn) and isGathering (set during FactionMaintenance) is used.
+		-> Each Mortal also has a currentResource. ResourceType Enum was updated to include ResourceType.None, and corresponding changes were made.
+	(ii) Assign Workers
+		-> AssignWorkers() now sets each Mortal's State to isGathering and assigns them a resource, except None
+	(iii) Gather
+		-> The Gather() function, now called by GeneralFactionMaintenance(), runs through the list of People to separate Gatherers (currently, everybody is a Gatherer)
+		-> For each person, their currentCell is noted and used to determine what resources they can gather
+		-> In a loop, the person is asked to gather their assigned resource from their current cell, upto to the gather amount if possible, and the Cell's max resource cap if not. 
+		-> If the amount gathered is less than the gather amount, the person moves to another random adjacent cell and tries again
+		-> The number of times the person can move is equal to the MovesPerTurn, currently set to 1. Once this number is exceeded, the person stops attempting to move to a new Cell
+V. Reset Mortals
+	(i) MoveToHome and set to Idle
+		-> ResetMortals is a GlobalHelpers class static function which moves all mortals to home and sets their State to isIdle. It is called by GameManager just before the turn ends
+VI. Death Handling
+	(i) Die function
+		-> Mortal.Die() now simply sets the Mortal's isAlive to false.
+	(ii) HandleAllDeaths
+		-> A GlobalHelpers function that runs through the entire list of people, checks if they are alive or not, and then removes all Mortals whose isAlive is false
+		-> All other classes were updated to use this new system
+VII. Claims
+	(i) DecideWhetherToClaim
+		-> A method that calculates the ratio of Food and Water in the stockpile to the amount required by the total population. It caps the ratios at 1, then takes their average.
+		-> Similarly, it calculates the ratio of population to housing capacity for each cell, and averages them.
+		-> It takes the weighted average of the housing ratio and 1 - (resource ratio), to reflect need. Housing ratio is twice as important as resource ratio
+		-> It rolls a random number. If the number is less than the Need Ratio, then the Faction will claim a new cell
+	(ii) ClaimNewAvailableCell
+		-> Orders the list of owned cells (in descending order) by their ratio of population to housing capacity.
+		-> Runs down the list of cells, one by one, attempting to claim a new cell around each one until it succeeds or it runs out of cells
+	(iii) ClaimNewCellAroundCell
+		-> Finds the unowned cell with maximum food and water around the given cell
+		-> Finds, based on the amount of resources in the stockpile and the resource amounts required for moving, how many people can be moved. Uses a random number generation to decide how many people to move upto that limit/ half the population of the cell, whichever is lower
+		-> Safely decides which cell to claim. If both cells are valid, it chooses based on if food ratio or water ratio is higher
+	(iv) FindCellWithMaxResources
+		-> Runs through the cells around the given cell, and finds the one with the maximum of the provided Resource Type
+	(v) Claim
+		-> Randomises the list of People in the provided Start Cell, then chooses how many ever people need to be moved
+		-> Moves those people to the target cell, then reduces resources according to how many people were moved
+VIII. Additional Visual Elements
+	(i) Overlay
+		-> A basic overlay indicating which cell is owned by which faction. Needs work, is very unreliable and difficult to see at present.
+IX. Next Steps
+	(i) Include Technologies and Knowledge
+	(ii) Include buildings
+	(iii) Upgrade the Assign Workers method for more sensible gathering and building worker allocations

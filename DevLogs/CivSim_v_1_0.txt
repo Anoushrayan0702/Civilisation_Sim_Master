@@ -1,0 +1,81 @@
+CivSim
+DevLog: Version 1.0 - Core Simulation Foundation
+Date: May 27, 2025
+
+Summary: This version establishes the fundamental framework for a turn-based simulation game, including map generation, core entity management, and a basic turn-based progression system. Key data structures are in place to support future complexity.
+
+I. Core Systems & Architecture
+	(i) Global Static Data Management (GlobalHelpers):
+		-> Centralized static class for global access to core game data.
+		-> Map Storage: Implemented as a 2D array of Cell objects (GlobalHelpers.Map).
+		-> Entity Dictionaries:
+			-> Dictionary<int, Mortal>: Stores all Mortal entities, accessible by a unique ID.
+			-> Dictionary<int, Faction>: Stores all Faction entities, accessible by a unique ID.
+		-> ID Generation: GlobalHelpers.GetNextPersonID() provides unique IDs for new Mortal objects.
+		-> Lookup Functions: Static helper methods for efficient O(1) lookup of Cell, Mortal, and Faction objects using their respective IDs.
+		-> ID-Based Referencing: All other classes store and retrieve associated objects via their IDs, promoting loose coupling and simplified serialization paths.
+	(ii) Game Manager (GameManager Singleton):
+		-> Implemented as a Singleton (GameManager.Instance) for global access and centralized control.
+		-> Game Loop Orchestration: Manages the overall flow of the simulation.
+		-> Turn-Based Progression:
+			-> framesPerTurn logic (using a frameCounter in Update()) controls the simulation speed.
+			-> play boolean toggle (via Spacebar) allows pausing and resuming the simulation.
+		-> Random Number Generation: Single, persistent System.Random instance for consistent and varied randomness across the simulation.
+		-> Initial Setup & Bootstrap: Handles initial map generation, faction initialization, and initial population placement.
+II. Game World & Entities
+	(i) Map Generation:
+		-> Procedurally generates a grid-based map of specified mapWidth and mapHeight.
+		-> Each grid position is represented by a Cell object.
+		-> Terrain types (TerrainType enum) are assigned to cells.
+	(ii) Cell System (Cell Class):
+		-> Represents a single tile on the map.
+		-> Stores CellID, X/Y coordinates, and TerrainType.
+		-> Manages local resources (e.g., Dictionary<ResourceType, float> Resources).
+		-> Tracks Mortals present in the cell (List<int> People).
+		-> Implements RegenerateResource() for turn-based resource replenishment.
+	(iii) Faction System (Faction Class):
+		-> Represents a collective group of Mortals.
+		-> Stores FactionID, FactionName, and Population.
+		-> Manages a Stockpile of resources (Dictionary<ResourceType, float>).
+		-> Keeps track of OwnedCells (List<int>) by ID.
+		-> Tracks Mortals belonging to the faction (List<int> People).
+		-> Core Logic (GeneralFactionMaintenance()): Central method orchestrating turn-based faction activities:
+			-> Resource consumption (Food, Water).
+			-> Mortality checks (starvation, dehydration, old age).
+			-> Reproduction.
+			-> Worker assignment.
+		-> Gather() adds resources to Stockpile and subtracts them from Owned Cells
+	(iv) Mortal System (Mortal Class):
+		-> Represents individual agents within the simulation.
+		-> Stores ID, Age, CurrentCellID, and associated Faction reference (by ID).
+III. Input & Visuals
+	(i) Basic Input: Spacebar toggles simulation play/pause.
+	(ii) Dynamic Map Rendering:
+		-> Uses a cellPrefab (GameObject with a Sprite Renderer) instantiated at each map coordinate.
+	(iii) Corrected Camera Setup:
+		-> Orthographic projection for 2D.
+		-> Camera position dynamically centered on the map's visual mid-point (e.g., X: 14.5, Y: 14.5).
+		-> Orthographic Size set to properly fit the map's height.
+	(iv) Corrected Sprite Scaling: Pixels Per Unit adjusted for sprite assets to ensure proper 1x1 world unit representation.
+	(v) Comprehensive Debug Logging:
+		-> Extensive Debug.Log statements provide detailed turn-by-turn insights.
+		-> Consolidated faction data logging into a single Debug.Log message per faction per turn using StringBuilder for readability and performance.
+		-> Logs include: population, deaths, resource stockpiles, and owned cell details (ID, position, terrain).
+IV. Notable Discoveries & Fixes during Dev Cycle
+	-> Successfully resolved System.Random seeding issue causing identical faction starting cells.
+	-> Addressed initial "missing semicolon" compiler errors.
+	-> Fixed camera projection, position, and orthographic size for proper map display.
+	-> Corrected "tiny sprite" issue by adjusting Pixels Per Unit (PPU) for terrain sprites.
+	-> Eliminated stray "base" GameObject used for prefab creation.
+	-> Identified Core Design Challenge: Current lack of multi-cell expansion, dynamic worker prioritization, and inter-faction mechanics leads to predictable resource depletion and population collapse. This validates the need for future expansion and strategy systems.
+V. Recorded Data
+	-> Preferred Frame Rate: 300 frames/turn
+	-> Carrying Capacity:
+		-> Grassland: 13 pops, 5 food, 4 water after each turn
+		-> Forest: 13 pops, 5 food, 4 water after each turn
+		-> Mountain: 9 pops, 2.50 food, 1.76 water after each turn
+VI. Next Steps (Conceptual):
+
+	-> Implement basic faction expansion / cell claiming logic.
+	-> Introduce more dynamic worker assignment based on resource needs.
+	-> Begin visualizing resource levels and population directly on cells.
